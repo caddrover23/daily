@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Daily</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1c1a;--muted:#6a6963;--line:#e2e0d8;--accent:#1f6fc9;--on:#fff;--soft:#eaf2fc;--warn:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#151513;--card:#1f1f1c;--ink:#f0eee7;--muted:#a3a197;--line:#35342f;--accent:#5a9ee8;--on:#0d1218;--soft:#1b2838;--warn:#3a3115}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:20px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 6px}
+a{color:var(--accent)}
+nav,.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
+button[aria-pressed="true"],button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:focus-visible,input:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.banner{background:var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.muted{color:var(--muted);font-size:14px}
+.q{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .row{flex-wrap:nowrap}
+.q button{min-width:44px;padding-left:10px;padding-right:10px}
+.hint{display:block;color:var(--muted);font-size:13px}
+label.step{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+label.step input{width:19px;height:19px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.core{font-size:12px;background:var(--soft);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+input[type=text],input[type=time],input[type=number],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+input[type=text]{width:100%}
+.field{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0}
+.big{font-size:19px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:3px 1px;text-align:center}
+th.name,td.name{text-align:left;padding-right:8px;min-width:150px}
+th{color:var(--muted);font-weight:500}
+.cell{display:inline-block;width:31px;height:20px;border-radius:4px;line-height:18px;font-size:11px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;vertical-align:top}
+.cell.y{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.cell.n,.cell.v{border-color:var(--ink);color:var(--ink)}
+.cell.v{border-color:var(--line)}
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.sticky{background:#fff3a8;color:#222;border-radius:4px;padding:14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.sticky .what{font-size:19px;font-weight:600;line-height:1.3}
+.sticky .where{font-size:12px;color:#665f2a;margin-top:10px}
+.edit{display:flex;gap:6px;margin:6px 0}
+@media (max-width:560px){.notes{grid-template-columns:1fr}.q{flex-direction:column;align-items:flex-start}.q .row{flex-wrap:wrap}}
+@media print{
+  body{background:#fff;color:#000}
+  header,.noprint,.banner{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .card{border:0;padding:0;background:#fff}
+  .notes{grid-template-columns:repeat(2,3in);gap:.15in}
+  .sticky{background:#fff;border:1px dashed #555;height:3in;break-inside:avoid}
+}
+.wrap{padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+select{font-size:16px}
+@media (pointer:coarse){button,.btn,select,input[type=text],input[type=time],input[type=number]{min-height:44px}.btn{display:inline-flex;align-items:center}}
+.qh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:12px}
+.qh span:last-child{color:var(--muted);font-size:13px;white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;margin-top:4px}
+.week .cell{width:100%;display:block}
+.week small{color:var(--muted);font-size:11px}
+ol li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Daily</h1>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"></main>
+</div>
+<script>
+(function(){
+'use strict';
+var KEY='daily.v1';
+var WHO_URL='https://cdn.who.int/media/docs/default-source/mental-health/who-5_english-original4da539d6ed4b49389e3afe47cda2326a.pdf';
+var app=document.getElementById('app');
+var nav=document.getElementById('nav');
+var storageOK=true;
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return (n<10?'0':'')+n;}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+/* The day rolls over at 4 a.m., so a late night check still counts for the day just lived. */
+function today(){var d=new Date();d.setHours(d.getHours()-4);return iso(d);}
+function dateOf(day){var p=day.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function shift(day,n){var d=dateOf(day);d.setDate(d.getDate()+n);return iso(d);}
+function nice(day,opts){return dateOf(day).toLocaleDateString(undefined,opts);}
+function toMin(t){var p=String(t).split(':');return (+p[0])*60+(+p[1]);}
+function fromMin(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60);}
+function clock(t){var m=toMin(t),h=Math.floor(m/60);return ((h%12)||12)+':'+pad(m%60)+(h<12?' a.m.':' p.m.');}
+function short(t){var m=toMin(t),h=Math.floor(m/60);return ((h%12)||12)+':'+pad(m%60);}
+
+function yn(t){return {t:t,type:'yn'};}
+function scale(t,hint){return {t:t,type:'scale',hint:hint};}
+function defaults(){return {
+  ver:2,
+  setup:null,
+  q:{m:['bed','latency','wakes','sleepq','energy','up'],n:['mood5','stress','exercise','daylight','caffeine','alcohol','talked','progress','sick']},
+  defs:{
+    bed:{t:'What time did you try to fall asleep?',type:'time'},
+    latency:{t:'How long did it take to fall asleep?',type:'choice',opts:['under 15','15-30','over 30'],hint:'minutes'},
+    wakes:{t:'How many times did you wake in the night?',type:'choice',opts:['0','1','2+']},
+    sleepq:scale('How was your sleep?','1 very poor, 5 very good'),
+    energy:scale('How is your energy?','1 empty, 5 full'),
+    up:yn('Did you get up at your first alarm?'),
+    mood5:scale('Mood today','1 low, 5 great'),
+    stress:scale('Stress today','1 calm, 5 very stressed'),
+    exercise:{t:'Exercise today',type:'choice',opts:['none','cardio','strength','both']},
+    daylight:yn('Did you get outside in daylight?'),
+    caffeine:yn('Any caffeine within 6 hours of bed?'),
+    alcohol:yn('Any alcohol?'),
+    talked:yn('Did you really talk with someone you care about?'),
+    progress:yn('Did you move the one thing that mattered forward?'),
+    sick:yn('Are you sick or hurting?')
+  },
+  r:{m:[{id:'m1',t:'Feet on the floor at the first alarm',core:true},{id:'m2',t:'Curtains open or lights on'},{id:'m3',t:'Glass of water'},{id:'m4',t:'Morning check-in',core:true}],
+     n:[{id:'n1',t:'Set out clothes and bag for tomorrow'},{id:'n2',t:'Phone charging across the room, out of reach',core:true},{id:'n3',t:'Night check-in',core:true},{id:'n4',t:'Write tomorrow\'s to-do list on paper'},{id:'n5',t:'Kindle, then lights out on time'}]},
+  cards:[
+    {what:'Alarm rings. Feet on the floor.',where:'Wall by your bed'},
+    {what:'Water. Light. Check in.',where:'Bathroom mirror'},
+    {what:'One thing at a time.',where:'Desk'},
+    {what:'Get some daylight today.',where:'Front door'},
+    {what:'Phone sleeps here, not by the bed.',where:'Charger across the room'},
+    {what:'Check in. Tomorrow\'s list. Lights out.',where:'Nightstand'}
+  ],
+  days:{},who:[],lastExport:null
+};}
+
+/* Headings for answers saved by the first version of this page. */
+var OLD_LABELS={slept:'Did you sleep well?',rested:'Do you feel rested?',body:'Does your body feel okay?',mood:'Is your mood good?',moved:'Did you move your body today?',outside:'Did you get outside? (old)',meals:'Did you eat regular meals?',calm:'Did you feel mostly calm?',people:'Did you connect with someone?',onething:'Did you do the one thing that mattered?'};
+
+function merge(saved){
+  var d=defaults();
+  if(!saved||typeof saved!=='object')return d;
+  if(saved.setup)d.setup=saved.setup;
+  if(saved.days&&typeof saved.days==='object')d.days=saved.days;
+  if(Array.isArray(saved.who))d.who=saved.who;
+  d.lastExport=saved.lastExport||null;
+  var current=saved.ver===2;
+  if(current){
+    if(saved.q&&Array.isArray(saved.q.m)&&Array.isArray(saved.q.n))d.q=saved.q;
+    if(saved.defs)Object.keys(saved.defs).forEach(function(k){d.defs[k]=saved.defs[k];});
+  }
+  if(saved.r&&Array.isArray(saved.r.m)&&Array.isArray(saved.r.n)){
+    if(!current){
+      /* Keep edited routines, but refresh the steps that changed and were left as they came. */
+      saved.r.m=saved.r.m.filter(function(s){return !(s.id==='m5'&&s.t==='Time for you: read, stretch or make something, no phone');});
+      saved.r.n.forEach(function(s){
+        if(s.id==='n2'&&s.t==='Phone charging outside the bedroom')s.t=d.r.n[1].t;
+        if(s.id==='n4'&&s.t==='Write three lines about tomorrow')s.t=d.r.n[3].t;
+      });
+    }
+    d.r=saved.r;
+  }
+  if(Array.isArray(saved.cards)){
+    if(!current)saved.cards.forEach(function(c){
+      if(c.what==='Check in. Three lines. Lights out.')c.what='Check in. Tomorrow\'s list. Lights out.';
+      if(c.what==='Phone sleeps out here.'){c.what='Phone sleeps here, not by the bed.';c.where='Charger across the room';}
+      if(c.where==='Across the room, by the alarm')c.where='Wall by your bed';
+    });
+    d.cards=saved.cards;
+  }
+  return d;
+}
+function load(){
+  var raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){storageOK=false;return defaults();}
+  if(!raw)return defaults();
+  try{return merge(JSON.parse(raw));}
+  catch(e){try{localStorage.setItem(KEY+'.damaged',raw);}catch(x){}return defaults();}
+}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storageOK=false;render();}}
+
+var view='today';
+function partNow(){var h=new Date().getHours();return (h>=4&&h<14)?'m':'n';}
+var part=partNow();
+
+function day(k){if(!S.days[k])S.days[k]={a:{},done:{},note:{}};var d=S.days[k];d.a=d.a||{};d.done=d.done||{};d.note=d.note||{};return d;}
+function peek(k){var d=S.days[k]||{};return {a:d.a||{},done:d.done||{},note:d.note||{}};}
+/* Time of the first morning answer: a stand-in for when you got up. */
+function stamp(d){if(part==='m'&&!d.at){var n=new Date();d.at=pad(n.getHours())+':'+pad(n.getMinutes());}}
+
+function lowMoodDays(){var t=today(),c=0;for(var i=0;i<7;i++){var v=peek(shift(t,-i)).a.mood5;if(v!==undefined&&v<=2)c++;}return c;}
+function lastWho(){return S.who.length?S.who[S.who.length-1]:null;}
+function whoDue(){
+  var w=lastWho(),t=today();
+  if(w)return shift(w.date,14)<=t;
+  return !!S.setup&&dateOf(t).getDay()===0;
+}
+function whoCard(){
+  var h='<div class="card"><h2>Every other Sunday: WHO-5</h2><p class="muted">Open the <a href="'+WHO_URL+'" target="_blank" rel="noopener noreferrer">official WHO form</a> (this one link goes online). Then pick the number you chose for each of its five statements.</p><div class="row">';
+  for(var i=1;i<=5;i++){h+='<label class="muted">'+i+' <select data-who aria-label="Statement '+i+'"><option value="">–</option>';for(var v=0;v<=5;v++)h+='<option>'+v+'</option>';h+='</select></label>';}
+  h+='<button data-act="who">Save score</button></div><p class="muted" id="whomsg" role="status"></p>';
+  if(S.who.length)h+='<p class="muted">Scores out of 100: '+S.who.slice(-6).map(function(w){return esc(w.date.slice(5))+' → '+(+w.score);}).join(' · ')+'</p>';
+  return h+'</div>';
+}
+
+function banners(){
+  var h='';
+  if(!storageOK)h+='<div class="banner">Nothing is being saved. Open this from the Home Screen icon, outside private browsing.</div>';
+  if(lowMoodDays()>=4)h+='<div class="banner">That is several low-mood days this week. Tell someone you trust, or book with your university\'s wellness centre. This log can\'t diagnose anything.</div>';
+  var w=lastWho();
+  if(w&&w.score<=50&&shift(w.date,14)>today())h+='<div class="banner">Your last WHO-5 was '+(+w.score)+' out of 100. At 50 or below it is worth getting checked for depression, by a doctor or your university\'s wellness centre. It is not a diagnosis.</div>';
+  var n=Object.keys(S.days).length;
+  if(n>=7&&(!S.lastExport||S.lastExport<shift(today(),-14)))h+='<div class="banner">No backup in the last two weeks. Save one from History.</div>';
+  return h;
+}
+
+/* Alarm ladder: look at the last 7 days since the alarm last changed. */
+function ladder(){
+  var s=S.setup,t=today(),yes=0,logged=0;
+  if(!s||shift(s.changed,7)>t)return null;
+  for(var i=0;i<7;i++){var k=shift(t,-i);if(k<=s.changed)continue;var v=peek(k).a.up;if(v===true){yes++;logged++;}else if(v===false)logged++;}
+  if(toMin(s.alarm)<=toMin(s.goal))return null;
+  if(yes>=5)return {kind:'earlier',yes:yes};
+  if(logged>=5&&yes<3)return {kind:'hold',yes:yes};
+  return null;
+}
+
+function setupForm(){
+  var s=S.setup||{};
+  return '<div class="card"><h2>'+(S.setup?'Wake and sleep times':'Start here')+'</h2>'+
+    '<div class="field"><label for="now">'+(S.setup?'This week\'s alarm':'When do you usually get up now?')+'</label><input type="time" id="now" value="'+esc(s.alarm||'')+'"></div>'+
+    '<div class="field"><label for="goal">When do you want to get up eventually?</label><input type="time" id="goal" value="'+esc(s.goal||'07:00')+'"></div>'+
+    '<div class="field"><label for="bed">Hours in bed</label><input type="number" id="bed" min="7" max="11" step="0.25" value="'+esc(s.bed||9)+'"></div>'+
+    '<p class="muted">'+(S.setup?'':'The first alarm is 15 minutes earlier than now. It moves another 15 minutes only after a week that goes well.')+'</p>'+
+    '<div class="row"><button class="primary" data-act="setup">Save</button><span class="muted" id="setupmsg" role="status"></span></div></div>';
+}
+
+function leftText(n){return n?n+' left':'All answered. Saved on this phone.';}
+function questionRow(q,d){
+  var def=S.defs[q];
+  var h='<div class="q"><span>'+esc(def.t)+(def.hint?'<span class="hint">'+esc(def.hint)+'</span>':'')+'</span>';
+  if(def.type==='time')return h+'<input type="time" data-time="'+q+'" aria-label="'+esc(def.t)+'" value="'+esc(d.a[q]||'')+'"></div>';
+  var opts=def.type==='yn'?[['Yes',true],['No',false]]:def.type==='scale'?[1,2,3,4,5].map(function(n){return [String(n),n];}):def.opts.map(function(o){return [o,o];});
+  h+='<span class="row" role="group" aria-label="'+esc(def.t)+'">';
+  opts.forEach(function(o,i){h+='<button data-act="ans" data-q="'+q+'" data-i="'+i+'" aria-pressed="'+(d.a[q]===o[1])+'">'+esc(o[0])+'</button>';});
+  return h+'</span></div>';
+}
+
+function todayView(){
+  var k=today(),d=peek(k),h=banners();
+  if(!S.setup)return h+setupForm();
+  var s=S.setup,lights=fromMin(toMin(s.alarm)-Math.round(s.bed*60));
+  h+='<div class="card"><div class="muted">'+esc(nice(k,{weekday:'long',month:'long',day:'numeric'}))+'</div>'+
+     '<div class="big">Up at '+clock(s.alarm)+' · lights out '+clock(lights)+'</div>'+
+     '<div class="muted">Goal: up at '+clock(s.goal)+' Set the phone alarm yourself and leave it across the room.</div></div>';
+  var l=ladder();
+  if(l&&l.kind==='earlier'){var nx=fromMin(Math.max(toMin(s.goal),toMin(s.alarm)-15));
+    h+='<div class="banner">You got up on time '+l.yes+' of the last 7 mornings. <div class="row" style="margin-top:8px"><button class="primary" data-act="move" data-to="'+nx+'">Move to '+clock(nx)+'</button><button data-act="move" data-to="'+esc(s.alarm)+'">Stay another week</button></div></div>';}
+  if(l&&l.kind==='hold'){var back=fromMin(toMin(s.alarm)+15);
+    h+='<div class="banner">This alarm has been hard. That is information, not failure. <div class="row" style="margin-top:8px"><button class="primary" data-act="move" data-to="'+back+'">Ease back to '+clock(back)+'</button><button data-act="move" data-to="'+esc(s.alarm)+'">Keep trying</button></div></div>';}
+  h+='<div class="row" style="margin-bottom:12px"><button data-act="part" data-p="m" aria-pressed="'+(part==='m')+'">Morning</button><button data-act="part" data-p="n" aria-pressed="'+(part==='n')+'">Night</button></div>';
+  var left=S.q[part].filter(function(q){return d.a[q]===undefined;}).length;
+  h+='<div class="card"><h2>Check-in</h2>';
+  S.q[part].forEach(function(q){h+=questionRow(q,d);});
+  h+='<p class="muted" role="status" id="left">'+leftText(left)+'</p>'+
+     '<label class="muted" for="note">Anything unusual? (optional)</label><input type="text" id="note" value="'+esc(d.note[part]||'')+'"></div>';
+  if(whoDue())h+=whoCard();
+  h+='<div class="card"><h2>'+(part==='m'?'Morning':'Night')+' routine</h2>';
+  S.r[part].forEach(function(st){
+    h+='<label class="step"><input type="checkbox" data-step="'+st.id+'"'+(isDone(d,st.id)?' checked':'')+'><span>'+esc(st.t)+(st.core?'<span class="core">minimum</span>':'')+'</span></label>';
+  });
+  h+='<p class="muted">On a bad day, do only the steps marked minimum. Miss one day if you must, but not two in a row.</p></div>';
+  return h;
+}
+/* Some steps tick themselves from the check-in, unless unticked by hand. */
+function isDone(d,id){
+  if(d.done[id]!==undefined)return !!d.done[id];
+  if(id==='m1')return d.a.up===true;
+  if(id==='m4')return S.q.m.every(function(q){return d.a[q]!==undefined;});
+  if(id==='n3')return S.q.n.every(function(q){return d.a[q]!==undefined;});
+  return false;
+}
+
+var SHORT={'under 15':'<15','15-30':'15-30','over 30':'30+','none':'none','cardio':'card','strength':'str','both':'both'};
+function cell(def,v,k){
+  var text='',cls='cell',style='';
+  if(v!==undefined){
+    if(def.type==='yn'){text=v?'✓':'✕';cls+=v?' y':' n';}
+    else if(def.type==='scale'){cls+=' v';text=String(v);style=' style="background:color-mix(in srgb,var(--accent) '+(v*18+8)+'%,var(--card));color:var('+(v>=4?'--on':'--ink')+')"';}
+    else{cls+=' v';text=def.type==='time'?short(v):(SHORT[v]||v);}
+  }
+  var said=v===undefined?'not logged':v===true?'yes':v===false?'no':String(v);
+  return '<td><span class="'+cls+'"'+style+' title="'+k+': '+esc(said)+'" aria-label="'+esc(said)+'">'+esc(text)+'</span></td>';
+}
+function summary(def,vals){
+  if(!vals.length)return '–';
+  if(def.type==='yn')return vals.filter(Boolean).length+'/'+vals.length+' yes';
+  if(def.type==='scale')return 'avg '+(vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1);
+  if(def.type==='time'){var sum=0;vals.forEach(function(v){var m=toMin(v);sum+=m<720?m+1440:m;});return 'avg '+short(fromMin(Math.round(sum/vals.length)));}
+  var count={},best=vals[0];vals.forEach(function(v){count[v]=(count[v]||0)+1;if(count[v]>count[best])best=v;});
+  return 'mostly '+esc(best);
+}
+
+function historyView(){
+  var t=today(),days=[],h=banners();
+  for(var i=6;i>=0;i--)days.push(shift(t,-i));
+  h+='<div class="card"><h2>Last 7 days</h2><p class="muted">Darker means a higher number. ✓ yes · ✕ no · blank not logged</p><div class="week">';
+  days.forEach(function(k){h+='<small>'+esc(nice(k,{weekday:'narrow'}))+' '+(+k.slice(8))+'</small>';});
+  h+='</div>';
+  S.q.m.concat(S.q.n).forEach(function(q){
+    var def=S.defs[q],vals=[],cells='';
+    days.forEach(function(k){var v=peek(k).a[q];if(v!==undefined)vals.push(v);cells+=cell(def,v,k).replace(/^<td>/,'<div>').replace(/<\/td>$/,'</div>');});
+    h+='<div class="qh"><span>'+esc(def.t)+'</span><span>'+summary(def,vals)+'</span></div><div class="week">'+cells+'</div>';
+  });
+  h+='</div>';
+  h+=whoCard();
+  h+='<div class="card"><h2>Your data</h2><p class="muted">It stays in this app on this phone. Deleting the icon or clearing website data can erase it, so save a backup every couple of weeks. The files are plain text: AirDrop them to your Mac or keep them in On My iPhone.</p>'+
+     '<div class="row"><button class="primary" data-act="backup">Save backup</button><button data-act="csv">Export CSV</button><label class="btn">Restore backup<input type="file" id="restore" accept=".json" hidden></label></div>'+
+     '<p class="muted">Last export or backup: '+(S.lastExport?esc(S.lastExport):'never')+'</p></div>';
+  return h;
+}
+
+function editList(title,items,kind,p){
+  var h='<h3>'+title+'</h3>';
+  items.forEach(function(it,i){
+    var text=kind==='q'?S.defs[it].t:it.t;
+    var locked=kind==='q'&&it==='up';
+    h+='<div class="edit"><input type="text" aria-label="'+title+' item '+(i+1)+'" data-edit="'+kind+'" data-p="'+p+'" data-i="'+i+'" value="'+esc(text)+'">'+
+       (locked?'<button disabled title="The alarm steps use this one">Keep</button>':'<button data-act="del" data-kind="'+kind+'" data-p="'+p+'" data-i="'+i+'">Remove</button>')+'</div>';
+  });
+  if(kind==='q')h+='<div class="row"><button data-act="add" data-kind="q" data-p="'+p+'" data-type="yn">Add yes/no</button><button data-act="add" data-kind="q" data-p="'+p+'" data-type="scale">Add 1–5</button></div>';
+  else h+='<button data-act="add" data-kind="r" data-p="'+p+'">Add</button>';
+  return h;
+}
+function settingsView(){
+  return setupForm()+
+    '<div class="card"><h2>Questions</h2><p class="muted">To ask something new, add a question instead of rewriting an old one.</p>'+
+    editList('Morning questions',S.q.m,'q','m')+editList('Night questions',S.q.n,'q','n')+'</div>'+
+    '<div class="card"><h2>Routines</h2>'+editList('Morning steps',S.r.m,'r','m')+editList('Night steps',S.r.n,'r','n')+'</div>'+
+    '<div class="card"><h2>Erase</h2><button data-act="erase">Erase everything on this phone</button></div>';
+}
+var useSafari=false;
+function needsInstall(){return navigator.standalone===false&&!useSafari;}
+function installView(){
+  return '<div class="card"><h2>Put this on your Home Screen first</h2><ol><li>Tap <b>Share</b> (it may be behind the <b>…</b> button).</li><li>Tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on, then tap <b>Add</b>.</li><li>Open <b>Daily</b> from the new icon.</li></ol>'+
+    '<p class="muted">Answers typed here in Safari will not show up in the app.</p><button data-act="anyway">Use it in Safari anyway</button></div>';
+}
+function render(){
+  var tabs=[['today','Today'],['history','History'],['settings','Settings']];
+  nav.innerHTML=tabs.map(function(t){return '<button data-act="view" data-v="'+t[0]+'" aria-pressed="'+(view===t[0])+'">'+t[1]+'</button>';}).join('');
+  if(needsInstall()){nav.innerHTML='';app.innerHTML=installView();return;}
+  app.innerHTML=view==='today'?todayView():view==='history'?historyView():settingsView();
+}
+
+/* Hands a file to the share sheet (Save to Files, AirDrop). Records the date only if it went through. */
+function download(name,text,type){
+  function done(){S.lastExport=today();save();render();}
+  function link(){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type:type}));
+    a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    done();
+  }
+  var file=null;
+  try{file=new File([text],name,{type:type});}catch(x){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).then(done,function(err){if(!err||err.name!=='AbortError')link();});
+  else link();
+}
+function csvCell(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function toCSV(){
+  var ids=S.q.m.concat(S.q.n);
+  Object.keys(S.days).forEach(function(k){Object.keys(peek(k).a).forEach(function(q){if(ids.indexOf(q)<0)ids.push(q);});});
+  var keys=Object.keys(S.days);S.who.forEach(function(w){if(keys.indexOf(w.date)<0)keys.push(w.date);});
+  var rows=[['date','alarm','morning_checkin_time'].concat(ids.map(function(q){return S.defs[q]?S.defs[q].t:OLD_LABELS[q]||q;}),['morning_steps_done','night_steps_done','morning_note','night_note','who5_score'])];
+  keys.sort().forEach(function(k){
+    var d=peek(k),full=S.days[k]||{};
+    function count(p){return S.r[p].filter(function(st){return isDone(d,st.id);}).length;}
+    var w=S.who.filter(function(x){return x.date===k;}).pop();
+    rows.push([k,full.alarm||'',full.at||''].concat(ids.map(function(q){var v=d.a[q];return v===undefined?'':v===true?1:v===false?0:v;}),[count('m'),count('n'),d.note.m||'',d.note.n||'',w?w.score:'']));
+  });
+  return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n')+'\n';
+}
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var act=b.getAttribute('data-act'),k=today(),p=b.getAttribute('data-p'),kind=b.getAttribute('data-kind'),i=+b.getAttribute('data-i');
+  if(act==='view'){view=b.getAttribute('data-v');render();}
+  else if(act==='part'){part=p;render();}
+  else if(act==='ans'){
+    var q=b.getAttribute('data-q'),def=S.defs[q],d=day(k);
+    var v=def.type==='yn'?i===0:def.type==='scale'?i+1:def.opts[i];
+    if(d.a[q]===v)delete d.a[q];else{d.a[q]=v;stamp(d);}
+    if(S.setup)d.alarm=d.alarm||S.setup.alarm;
+    save();render();
+    var f=app.querySelector('[data-q="'+q+'"][data-i="'+i+'"]');if(f)f.focus({preventScroll:true});
+  }
+  else if(act==='who'){
+    var picks=Array.prototype.map.call(app.querySelectorAll('[data-who]'),function(x){return x.value;});
+    if(picks.indexOf('')>=0){document.getElementById('whomsg').textContent='Pick all five first.';return;}
+    var score=picks.reduce(function(a,b){return a+(+b);},0)*4;
+    S.who=S.who.filter(function(w){return w.date!==k;});S.who.push({date:k,score:score});save();render();
+  }
+  else if(act==='setup'){
+    var now=document.getElementById('now').value,goal=document.getElementById('goal').value,bed=parseFloat(document.getElementById('bed').value);
+    if(!now||!goal||!(bed>=7&&bed<=11)){document.getElementById('setupmsg').textContent='Fill in both times, and 7 to 11 hours.';return;}
+    var first=!S.setup,alarm=first?fromMin(Math.max(toMin(goal),toMin(now)-15)):now;
+    var changed=(!first&&S.setup.alarm===alarm)?S.setup.changed:k;
+    S.setup={goal:goal,bed:bed,alarm:alarm,changed:changed};save();view='today';render();
+  }
+  else if(act==='move'){S.setup.alarm=b.getAttribute('data-to');S.setup.changed=k;save();render();}
+  else if(act==='del'){(kind==='q'?S.q:S.r)[p].splice(i,1);save();render();}
+  else if(act==='add'){
+    var id=(kind==='q'?'q':'s')+Date.now().toString(36);
+    if(kind==='q'){S.defs[id]={t:'New question?',type:b.getAttribute('data-type')};S.q[p].push(id);}else S.r[p].push({id:id,t:'New step'});
+    save();render();
+  }
+  else if(act==='csv'){download('daily-log-'+k+'.csv',toCSV(),'text/csv');}
+  else if(act==='backup'){download('daily-backup-'+k+'.json',JSON.stringify(S,null,1),'application/json');}
+  else if(act==='anyway'){useSafari=true;render();}
+  else if(act==='erase'){
+    if(window.confirm('Erase every answer, routine and setting on this phone? This cannot be undone.')){
+      try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.damaged');}catch(x){}
+      S=defaults();view='today';render();
+    }
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.hasAttribute('data-step')){day(today()).done[t.getAttribute('data-step')]=t.checked;save();}
+  else if(t.hasAttribute('data-time')){
+    var d=day(today()),qid=t.getAttribute('data-time');
+    if(t.value){d.a[qid]=t.value;stamp(d);}else delete d.a[qid];
+    save();
+    document.getElementById('left').textContent=leftText(S.q[part].filter(function(q){return d.a[q]===undefined;}).length);
+  }
+  else if(t.id==='restore'&&t.files[0]){
+    var r=new FileReader();
+    r.onload=function(){
+      var data;try{data=JSON.parse(r.result);}catch(x){window.alert('That file is not a backup from this page.');return;}
+      if(!data||!data.days){window.alert('That file is not a backup from this page.');return;}
+      if(window.confirm('Replace what is on this phone with this backup?')){S=merge(data);save();render();}
+    };
+    r.readAsText(t.files[0]);
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='note'){day(today()).note[part]=t.value;save();}
+  else if(t.hasAttribute('data-edit')){
+    var p=t.getAttribute('data-p'),i=+t.getAttribute('data-i');
+    if(t.getAttribute('data-edit')==='q')S.defs[S.q[p][i]].t=t.value;else S.r[p][i].t=t.value;
+    save();
+  }
+  else if(t.hasAttribute('data-card')){S.cards[+t.getAttribute('data-card')][t.getAttribute('data-f')]=t.innerText.trim();save();}
+});
+/* A page left open overnight should not keep showing yesterday. */
+var shown=today();
+var shownPart=partNow();
+function refresh(){if(document.visibilityState!=='hidden'&&(today()!==shown||partNow()!==shownPart)){shown=today();shownPart=part=partNow();render();}}
+window.addEventListener('focus',refresh);
+document.addEventListener('visibilitychange',refresh);
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(function(){});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+render();
+})();
+</script>
+</body>
+</html>
